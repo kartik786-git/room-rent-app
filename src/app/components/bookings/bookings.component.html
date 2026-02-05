@@ -1,0 +1,93 @@
+<div class="bookings-container">
+  <div class="bookings-header">
+    <h1>Bookings Management</h1>
+    <p>Manage all room bookings and reservations</p>
+  </div>
+
+  <!-- Filters and Actions -->
+  <div class="bookings-actions">
+    <div class="filters">
+      <button 
+        class="filter-btn" 
+        [class.active]="filter === 'all'"
+        (click)="setFilter('all')">
+        All
+      </button>
+      <button 
+        class="filter-btn" 
+        [class.active]="filter === 'active'"
+        (click)="setFilter('active')">
+        Active
+      </button>
+      <button 
+        class="filter-btn" 
+        [class.active]="filter === 'completed'"
+        (click)="setFilter('completed')">
+        Completed
+      </button>
+    </div>
+
+    <div class="sort-controls">
+      <label>Sort by:</label>
+      <select [(ngModel)]="sortBy" (change)="setSort(sortBy)">
+        <option value="date">Date</option>
+        <option value="name">Guest Name</option>
+        <option value="amount">Amount</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Bookings List -->
+  <div class="bookings-list">
+    <div *ngIf="filteredBookings.length === 0" class="no-bookings">
+      <p>No bookings found</p>
+    </div>
+
+    <div *ngFor="let booking of filteredBookings" class="booking-card">
+      <div class="booking-header">
+        <div class="booking-info">
+          <h3>Room {{ getRoomNumber(booking.roomId) }} - {{ getRoomType(booking.roomId) }}</h3>
+          <span class="guest-name">{{ booking.guestName }}</span>
+        </div>
+        <div class="booking-status" [class.status-active]="booking.status === 'active'" 
+             [class.status-completed]="booking.status === 'completed'">
+          {{ booking.status | uppercase }}
+        </div>
+      </div>
+
+      <div class="booking-details">
+        <div class="detail-row">
+          <span class="label">Check-in:</span>
+          <span class="value">{{ booking.checkInDate | date:'mediumDate' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Check-out:</span>
+          <span class="value">{{ booking.checkOutDate | date:'mediumDate' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Booking Date:</span>
+          <span class="value">{{ booking.bookingDate | date:'mediumDate' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Total Cost:</span>
+          <span class="value cost">${{ booking.totalCost.toFixed(2) }}</span>
+        </div>
+        <div class="detail-row" *ngIf="booking.status === 'active'">
+          <span class="label">Days Left:</span>
+          <span class="value" [class.overdue]="isOverdue(booking.checkOutDate)">
+            {{ getDaysLeft(booking.checkOutDate) }} days
+          </span>
+        </div>
+      </div>
+
+      <div class="booking-actions" *ngIf="booking.status === 'active'">
+        <button class="action-btn complete-btn" (click)="completeBooking(booking)">
+          Complete
+        </button>
+        <button class="action-btn cancel-btn" (click)="cancelBooking(booking)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

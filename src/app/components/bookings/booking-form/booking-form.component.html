@@ -1,0 +1,106 @@
+<div class="booking-form-container">
+  <div class="form-header">
+    <h1>Create New Booking</h1>
+    <p>Fill in the details to book a room</p>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <span class="alert-icon">✓</span>
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <span class="alert-icon">⚠</span>
+    {{ errorMessage }}
+  </div>
+
+  <!-- No available rooms -->
+  <div *ngIf="availableRooms.length === 0" class="no-rooms">
+    <p>No rooms available for booking at this time.</p>
+    <a routerLink="/rooms" class="btn-primary">View All Rooms</a>
+  </div>
+
+  <!-- Booking Form -->
+  <form *ngIf="availableRooms.length > 0" (ngSubmit)="onSubmit()" class="booking-form">
+    <!-- Room Selection -->
+    <div class="form-group">
+      <label for="room">Select Room *</label>
+      <select 
+        id="room" 
+        [(ngModel)]="selectedRoomId" 
+        name="room" 
+        required
+        (change)="onRoomChange()">
+        <option value="">-- Choose a room --</option>
+        <option *ngFor="let room of availableRooms" [value]="room.id">
+          Room {{ room.roomNumber }} - {{ room.type }} (${{ room.pricePerDay }}/day)
+        </option>
+      </select>
+    </div>
+
+    <!-- Guest Name -->
+    <div class="form-group">
+      <label for="guestName">Guest Name *</label>
+      <input 
+        type="text" 
+        id="guestName" 
+        [(ngModel)]="guestName" 
+        name="guestName" 
+        placeholder="Enter guest name"
+        required>
+    </div>
+
+    <!-- Check-in Date -->
+    <div class="form-group">
+      <label for="checkInDate">Check-in Date *</label>
+      <input 
+        type="date" 
+        id="checkInDate" 
+        [(ngModel)]="checkInDate" 
+        name="checkInDate" 
+        [min]="minDate"
+        required
+        (change)="onDateChange()">
+    </div>
+
+    <!-- Check-out Date -->
+    <div class="form-group">
+      <label for="checkOutDate">Check-out Date *</label>
+      <input 
+        type="date" 
+        id="checkOutDate" 
+        [(ngModel)]="checkOutDate" 
+        name="checkOutDate" 
+        [min]="checkInDate || minDate"
+        required
+        (change)="onDateChange()">
+    </div>
+
+    <!-- Cost Summary -->
+    <div *ngIf="numberOfDays > 0" class="cost-summary">
+      <div class="summary-item">
+        <span class="label">Duration:</span>
+        <span class="value">{{ numberOfDays }} {{ numberOfDays === 1 ? 'day' : 'days' }}</span>
+      </div>
+      <div class="summary-item total">
+        <span class="label">Total Cost:</span>
+        <span class="value">${{ estimatedCost.toFixed(2) }}</span>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" routerLink="/bookings">
+        Cancel
+      </button>
+      <button 
+        type="submit" 
+        class="btn-primary"
+        [disabled]="!isFormValid() || isSubmitting">
+        <span *ngIf="isSubmitting" class="spinner"></span>
+        {{ isSubmitting ? 'Creating...' : 'Create Booking' }}
+      </button>
+    </div>
+  </form>
+</div>
